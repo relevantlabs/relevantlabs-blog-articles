@@ -17,3 +17,4 @@ their respective owners.
 | GitHub folder | Collection documentation |
 | --- | --- |
 | [postgresql-regression](./postgresql-regression) | [Recreating PostgreSQL Sample Tables from Regression Tests](./postgresql-regression/README.md) |
+| [postgresql-validate-dates](./postgresql-validate-dates) | [Validating dates in PostgreSQL using pg_input_is_valid()](./postgresql-validate-dates/README.md) |
