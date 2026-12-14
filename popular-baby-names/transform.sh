@@ -3,23 +3,24 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-# Declare earliest year that the dataset is available for.
+# Define the first year for which data is available.
 declare -r start_year="1880"
-# Declare latest year that the dataset is available for.
+# Define the last year for which data is available.
 declare -r end_year="2025"
-# Multiply N% with the number of CPUs.
+# Run up to N times the number of available CPU cores in parallel.
 declare -r max_procs="200%"
 
 #
-# Transforms a downloaded dataset into a validated CSV file.
+# Transform a downloaded dataset into a validated CSV file.
 #
 transform() {
   local download_year="${1}"
-  # File paths
+
+  # Define the input and output file paths.
   local download_html_file="$(get_output_filename "${download_year}" "html" "extract")"
   local final_csv_file="$(get_output_filename "${download_year}" "csv" "load")"
 
-  # Converting HTML table to XML format
+  # Extract the relevant HTML table and wrap it in an XML document.
   convert_html_to_xml() {
     echo '<?xml version="1.0" encoding="UTF-8"?>'
     echo '<entries>'
@@ -31,7 +32,7 @@ transform() {
     echo '</entries>'
   }
 
-  # Convert dataset from XML format to CSV
+  # Transform the XML document into CSV format using XSLT.
   convert_xml_to_csv() {
     xsltproc \
       --param "birth_year" "${download_year}" \
@@ -39,7 +40,7 @@ transform() {
       -
   }
 
-  # Validate CSV values
+  # Validate the CSV data and write the results to the output file.
   validate_csv() {
     gawk \
       --file "./validate-csv.awk" \
@@ -65,7 +66,7 @@ get_output_filename () {
   local dir
   local output_filename
 
-  # Check that the type is valid.
+  # Validate the requested processing stage.
   case "${type}" in
     extract|transform|load)
       dir="./data/${type}"
@@ -76,7 +77,7 @@ get_output_filename () {
       ;;
   esac
 
-  # Ensure that the output directory exists; create it if it is missing.
+  # Create the output directory if it does not already exist.
   if [[ ! -d "${dir}" ]]
   then
     mkdir --parents "${dir}"
@@ -90,4 +91,5 @@ get_output_filename () {
 export -f transform
 export -f get_output_filename
 
+# Process all years in parallel, using the configured concurrency limit.
 parallel --max-procs="${max_procs}" --line-buffer transform ::: $(seq "${start_year}" "${end_year}")
