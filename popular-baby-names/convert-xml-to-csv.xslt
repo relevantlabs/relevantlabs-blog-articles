@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<xsl:comment>XSL stylesheet for transforming an XML-like output to CSV file.  See README.md or my blog page for usage information: https://relevantlabs.pl/2026/2026-08-05-popular-baby-names.html</xsl:comment>
+<!-- XSL stylesheet for transforming an XML-like output to CSV file.  See README.md or my blog page for usage information: https://relevantlabs.pl/2026/2026-08-05-popular-baby-names.html -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <!-- Define output as a text format -->
   <xsl:output indent="no" method="text" />
