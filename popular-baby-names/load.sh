@@ -1,21 +1,22 @@
+
 #!/usr/bin/env bash
 set -o errexit
 set -o nounset
 set -o pipefail
 
-# Declare earliest year that the dataset is available for.
+# Define the first year for which data is available.
 declare -r start_year="1880"
-# Declare latest year that the dataset is available for.
+# Define the last year for which data is available.
 declare -r end_year="2025"
-# Multiply N% with the number of CPUs.
+# Run up to N times the number of available CPU cores in parallel.
 declare -r max_procs="200%"
-# Specify the location of the PostgreSQL connection service file.
+# Specify the path to the PostgreSQL connection service file.
 declare -r PGSERVICEFILE="./pg_service.conf"
-# Specify the service name defined in pg_service.conf.
+# Specify the connection service name defined in pg_service.conf.
 declare -r PGSERVICE="opendata"
 
 #
-# Load the dataset into the database.
+# Load the dataset for a given year into the database.
 #
 load() {
   local download_year="${1}"
@@ -24,23 +25,23 @@ load() {
   local final_csv_file="$(get_output_filename "${download_year}" "csv" "${FUNCNAME[0]}")"
   local final_sql_file="$(get_output_filename "${download_year}" "sql" "${FUNCNAME[0]}")"
 
-  # Throw an error if the final CSV file does not exist.
+  # Check that the CSV file exists before proceeding.
   if [[ ! -f "${final_csv_file}" ]]; then
     echo "ERROR file ${final_csv_file} does not exist."  >&2
     return 1
   fi
 
-  # Generate the initial part of the query.
+  # Initialize the SQL query with a common table expression.
   cat > "${final_sql_file}" <<'SQL'
 WITH
 SQL
 
-  # Dynamically generate the VALUES list.
+  # Generate the VALUES clause from the CSV data.
   gawk \
     --file "./convert-csv-to-sql.awk" \
     "${final_csv_file}" >> "${final_sql_file}"
 
-  # Add the remaining part of the query.
+  # Append the SQL statements that insert the job metadata and dataset records.
   cat >> "${final_sql_file}" <<'SQL'
 , jobs AS (
   INSERT INTO staging.popular_baby_names_jobs (
@@ -73,7 +74,7 @@ FROM
   jobs;
 SQL
 
-  # Connect to the database server and execute the query.
+  # Connect to PostgreSQL and execute the generated SQL in a single transaction.
   psql \
     --single-transaction \
     --set "ON_ERROR_STOP=1" \
@@ -92,7 +93,7 @@ get_output_filename () {
   local dir
   local output_filename
 
-  # Check that the type is valid.
+  # Validate the requested processing stage.
   case "${type}" in
     extract|transform|load)
       dir="./data/${type}"
@@ -103,7 +104,7 @@ get_output_filename () {
       ;;
   esac
 
-  # Ensure that the output directory exists; create it if it is missing.
+  # Create the output directory if it does not already exist.
   if [[ ! -d "${dir}" ]]
   then
     mkdir --parents "${dir}"
@@ -119,16 +120,16 @@ export -f load
 export PGSERVICEFILE
 export PGSERVICE
 
-# Create the staging tables.
+# Create the staging tables before loading the data.
 psql \
     --single-transaction \
     --set "ON_ERROR_STOP=1" \
     --file "./create-staging-tables.sql"
 
-# Load the data into the database.
+# Load the data for all years in parallel.
 parallel --max-procs="${max_procs}" --line-buffer load ::: $(seq "${start_year}" "${end_year}")
 
-# Update database statistics.
+# Update table statistics after loading the data.
 psql \
     --set "ON_ERROR_STOP=1" \
     --file "./vacuum-tables.sql"
