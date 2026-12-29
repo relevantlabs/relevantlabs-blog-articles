@@ -1,6 +1,6 @@
-/* ***
+/*
   View number of unique names per gender
-*** */
+ */
 SELECT
   CASE
     WHEN GROUPING(sex) = 1 THEN 'All'
