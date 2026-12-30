@@ -1,5 +1,5 @@
 /*
-  View number of unique names per gender
+  View the number of unique names per gender
  */
 SELECT
   CASE

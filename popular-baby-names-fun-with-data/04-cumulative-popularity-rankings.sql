@@ -47,10 +47,12 @@ WITH
       , grand_total_count
     FROM calculated_total_points
   )
-SELECT *
+SELECT
+  *
 FROM (
   /* Top 5 girl names */
-  SELECT *
+  SELECT
+    *
   FROM total_points_with_rank
   WHERE sex = 'f'
   AND rank_points <= 5
@@ -59,12 +61,16 @@ FROM (
 
 UNION ALL
 
-SELECT *
+SELECT
+  *
 FROM (
   /* Top 5 boy names */
-  SELECT *
+  SELECT
+    *
   FROM total_points_with_rank
   WHERE sex = 'm'
   AND rank_points <= 5
   ORDER BY rank_points, baby_name
-) AS boys;
+) AS boys
+
+ORDER BY sex, rank_points, baby_name;
