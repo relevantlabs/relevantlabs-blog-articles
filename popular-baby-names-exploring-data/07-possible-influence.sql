@@ -28,7 +28,8 @@ ORDER BY
     pct_change DESC
   , current_year.birth_year
   , current_year.baby_name
-  , current_year.sex;
+  , current_year.sex
+LIMIT 10;
 
 /*
  Marquita case

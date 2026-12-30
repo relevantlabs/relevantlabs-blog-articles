@@ -1,9 +1,12 @@
 /*
-
+ Histogram representing popularity of a name
  */
-opendata=> \set baby_name 'Jennifer'
-opendata=> \set baby_sex 'f'
-opendata=> WITH
+-- assign baby name
+\set baby_name 'Jennifer'
+-- assign baby sex, etiher "f" for female or "m" for male
+\set baby_sex 'f'
+
+WITH
 /* generate cte with decades' values */
   decades_cte AS (
     SELECT generate_series(1880, 2010, 10) AS decade
