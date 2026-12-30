@@ -13,6 +13,6 @@ psql --file=path/to/file.sql
 ## Project tree
 
 `./popular-baby-names-migrating-validating-data`
- * `01-migrate-data.sql` - SQL queries for creating "master" table in the `public` schema with constraints.
+ * `01-migrate-data.sql` - SQL queries for creating "master" table in the `public` schema with constraints and migrating the data from the staging to master table.
  * `02-simple-validation.sql` - SQL query for performing a simple validation of the migrated data.
  * `03-validation.sql` - SQL query for identifying records that are present in the staging table but missing from the master table, as well as records in the master table that are not found in the staging table.
