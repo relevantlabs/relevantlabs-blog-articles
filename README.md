@@ -17,5 +17,7 @@ their respective owners.
 | GitHub folder | Collection documentation |
 | --- | --- |
 | [popular-baby-names](./popular-baby-names) | [Popular baby names from U.S. Social Security Administration](./popular-baby-names/README.md) |
+| [popular-baby-names-exploring-data](./popular-baby-names-exploring-data) | [Popular Baby Names – Exploring the Data with PostgreSQL](./popular-baby-names-exploring-data/README.md) |
+| [popular-baby-names-migrating-validating-data](./popular-baby-names-migrating-validating-data) | [Popular Baby Names – Migrating and Validating the Data with PostgreSQL](./popular-baby-names-migrating-validating-data/README.md) |
 | [postgresql-regression](./postgresql-regression) | [Recreating PostgreSQL Sample Tables from Regression Tests](./postgresql-regression/README.md) |
 | [postgresql-validate-dates](./postgresql-validate-dates) | [Validating dates in PostgreSQL using pg_input_is_valid()](./postgresql-validate-dates/README.md) |
